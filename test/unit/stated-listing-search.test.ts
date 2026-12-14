@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { statedListingSearch } from "../../src/listings/stated-search.js";
+
+describe("statedListingSearch", () => {
+  it.each([
+    ["Hi, what does a two bedroom cost?", { bedrooms: 2, max_rent: null }],
+    ["Do you have any 3-bedroom apartments?", { bedrooms: 3, max_rent: null }],
+    ["Anything 1BR under $1,900?", { bedrooms: 1, max_rent: 1900 }],
+    ["How much is a studio?", { bedrooms: 0, max_rent: null }],
+    ["My budget is about 2000 a month.", { bedrooms: null, max_rent: 2000 }],
+    ["A two bedroom for no more than 2,100 dollars.", { bedrooms: 2, max_rent: 2100 }],
+    ["A two bedroom and two bath, please.", { bedrooms: 2, max_rent: null }],
+    ["I don't want a two bedroom, under 1800 is fine.", { bedrooms: null, max_rent: 1800 }],
+    ["Studio under 600 square feet.", { bedrooms: 0, max_rent: null }],
+    ["Studio under 600 square feet, budget is 1200.", { bedrooms: 0, max_rent: 1200 }],
+    ["What does a two bedroom cost", { bedrooms: 2, max_rent: null }],
+    ["A 2 bed under 2,000.", { bedrooms: 2, max_rent: 2000 }],
+    ["Two bedroom, two bath.", { bedrooms: 2, max_rent: null }],
+    ["Studio", { bedrooms: 0, max_rent: null }],
+    ["Under 1800, a two bedroom.", { bedrooms: 2, max_rent: 1800 }],
+  ])("reads %j", (text, expected) => {
+    expect(statedListingSearch(text)).toEqual({ ...expected, move_in_date: null });
+  });
+
+  it.each([
+    "What homes do you have right now?",
+    "Do you have a two or three bedroom?",
+    "Is there a two bedroom, or a studio?",
+    "I need two bathrooms.",
+    "What is the rent for that one?",
+    "My number is 555 201 4412.",
+    "I don't want a two bedroom.",
+    "Not a two bedroom.",
+    "Anything other than a two bedroom?",
+    "A studio instead of a two bedroom.",
+    "A three bedroom rather than a two bedroom.",
+    "My current place is a two bedroom.",
+    "I live in a two bedroom.",
+    "I'm moving out of a two bedroom.",
+    "My place is a two bedroom right now.",
+    "2 beds or 3.",
+    "2 beds or a 3 bed.",
+    "A 2-3 bedroom.",
+    "Two to three bedrooms.",
+    "Under 900 sq ft.",
+    "Less than 1000 sqft.",
+    "No more than 3 people.",
+    "Under 600 people.",
+    "At most 400 cars.",
+    "Under 120 months.",
+    "Budget is 555 201 4412.",
+    "Under 555-201-4412.",
+    "Up to 300 units.",
+    "Under 1,850.50.",
+    "No more than two bedrooms.",
+    "At most 2 bedrooms.",
+    "At least 2 bedrooms.",
+    "Up to two bedrooms.",
+    "Two bedrooms or more.",
+    "2+ bedrooms.",
+    "1.5 bedrooms.",
+    "One and a half bedrooms.",
+    "A 1 1/2 bedroom.",
+    "My budget is 1500 to 1800.",
+    "Under 1500 or 1800.",
+    "Under 1500 or eighteen hundred.",
+    "Under 1500, or so.",
+    "Budget is 1500-1800.",
+    "Is the deposit under 500?",
+    "Is the application fee under 100?",
+    "Any pet rent under 100?",
+    "Is parking under 200?",
+    "Are utilities under 150?",
+    "Is storage under 120?",
+  ])("reads nothing the caller did not state plainly as what they want from %j", (text) => {
+    expect(statedListingSearch(text)).toBeNull();
+  });
+});

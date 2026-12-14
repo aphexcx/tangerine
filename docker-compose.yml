@@ -1,0 +1,22 @@
+name: tangerine
+
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      TANGERINE_DB_PATH: /data/tangerine.db
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    volumes:
+      - tangerine-data:/data
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  tangerine-data:

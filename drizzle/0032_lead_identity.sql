@@ -1,0 +1,2 @@
+DROP INDEX `leads_open_phone_idx`;--> statement-breakpoint
+CREATE UNIQUE INDEX `leads_open_phone_name_idx` ON `leads` (`org_id`,`property_id`,`phone`,lower(trim(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("name", char(9), ' '), char(10), ' '), char(13), ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' '), '  ', ' ')))) WHERE "leads"."status" not in ('leased', 'lost');

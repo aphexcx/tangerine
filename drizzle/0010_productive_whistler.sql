@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `service_issuances_key_id_idx` ON `service_issuances` (`key_id`);

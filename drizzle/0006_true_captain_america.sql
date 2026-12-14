@@ -1,0 +1,1 @@
+ALTER TABLE `calls` ADD `review_state` text DEFAULT 'unreviewed' NOT NULL;

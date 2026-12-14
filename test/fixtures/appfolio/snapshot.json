@@ -1,0 +1,32 @@
+{
+  "property": {
+    "data": [
+      { "Id": "p1", "Name": "Maple", "Address1": "100 Main", "Address2": null, "HiddenAt": null }
+    ],
+    "next_page_path": null
+  },
+  "unit": {
+    "data": [{ "Id": "u1", "PropertyId": "p1", "Name": "1A", "HiddenAt": null }],
+    "next_page_path": null
+  },
+  "resident": {
+    "data": [
+      {
+        "Id": "t1",
+        "OccupancyId": "o1",
+        "UnitId": "u1",
+        "FirstName": "Avery",
+        "MiddleName": null,
+        "LastName": "Quinn",
+        "TenantType": "Financially Responsible",
+        "Status": "Current",
+        "MoveInOn": "2020-01-01",
+        "MoveOutOn": null,
+        "HiddenAt": null,
+        "PhoneNumber": "555-0100",
+        "Email": null
+      }
+    ],
+    "next_page_path": null
+  }
+}

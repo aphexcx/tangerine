@@ -1,0 +1,121 @@
+[
+  {
+    "property": {
+      "propertyID": 84,
+      "propertyTypeID": 2,
+      "isMultiUnit": true,
+      "isActive": true,
+      "name": "Maple Court",
+      "countryID": "US",
+      "address": "100 Maple St",
+      "streetNumber": 100,
+      "streetName": "Maple St",
+      "address2": "Unit 2",
+      "city": "Springfield",
+      "stateID": "IL",
+      "postalCode": "62701",
+      "latitude": 39.7817,
+      "longitude": -89.6501,
+      "reserveAmount": 250,
+      "groups": [
+        {
+          "name": "Downtown",
+          "propertyGroupID": 3
+        }
+      ],
+      "dateTimeCreated": "2024-02-01 10:00:00",
+      "dateTimeModified": "2026-10-30 14:05:11"
+    },
+    "portfolio": {
+      "portfolioID": 59,
+      "name": "Maple Holdings",
+      "isActive": true,
+      "reserveAmount": 250,
+      "additionalReserveAmount": 0,
+      "owners": [
+        {
+          "name": "Casey Morgan",
+          "email": "owner@example.com",
+          "isActive": true,
+          "contactID": 412
+        }
+      ]
+    }
+  },
+  {
+    "property": {
+      "propertyID": 630,
+      "propertyTypeID": 1,
+      "isMultiUnit": false,
+      "isActive": true,
+      "name": null,
+      "countryID": "US",
+      "address": "42 Birch Ln",
+      "streetNumber": 42,
+      "streetName": "Birch Ln",
+      "address2": null,
+      "city": "Springfield",
+      "stateID": "IL",
+      "postalCode": "62704",
+      "latitude": 39.7701,
+      "longitude": -89.6802,
+      "reserveAmount": 0,
+      "groups": [],
+      "dateTimeCreated": "2024-05-12 09:30:00",
+      "dateTimeModified": "2026-10-28 08:15:42"
+    },
+    "portfolio": {
+      "portfolioID": 359,
+      "name": "Maple Holdings",
+      "isActive": true,
+      "reserveAmount": 250,
+      "additionalReserveAmount": 0,
+      "owners": [
+        {
+          "name": "Casey Morgan",
+          "email": "owner@example.com",
+          "isActive": true,
+          "contactID": 412
+        }
+      ]
+    }
+  },
+  {
+    "property": {
+      "propertyID": 701,
+      "propertyTypeID": 6,
+      "isMultiUnit": true,
+      "isActive": false,
+      "name": "Cedar Row",
+      "countryID": "US",
+      "address": "7 Cedar Row",
+      "streetNumber": 7,
+      "streetName": "Cedar Row",
+      "address2": null,
+      "city": "Springfield",
+      "stateID": "IL",
+      "postalCode": "62702",
+      "latitude": 39.79,
+      "longitude": -89.64,
+      "reserveAmount": 0,
+      "groups": [],
+      "dateTimeCreated": "2023-01-09 16:20:00",
+      "dateTimeModified": "2026-10-31 11:47:03"
+    },
+    "portfolio": {
+      "portfolioID": 59,
+      "name": "Maple Holdings",
+      "isActive": true,
+      "reserveAmount": 250,
+      "additionalReserveAmount": 0,
+      "owners": [
+        {
+          "name": "Casey Morgan",
+          "email": "owner@example.com",
+          "isActive": true,
+          "contactID": 412
+        }
+      ]
+    }
+  }
+]

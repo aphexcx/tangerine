@@ -1,0 +1,221 @@
+[
+  {
+    "lease": {
+      "leaseID": 2213,
+      "code": "L-2213",
+      "propertyID": 84,
+      "unitID": 96,
+      "primaryLeaseStatusID": 2,
+      "leaseStatusID": 2,
+      "moveInDate": "2025-03-05",
+      "moveOutDate": null,
+      "startDate": "2025-03-05",
+      "endDate": "2026-03-04",
+      "closedDate": null,
+      "expectedMoveOutDate": null,
+      "increaseEligibilityDate": "2026-03-05",
+      "tenants": [
+        {
+          "name": "Avery Quinn",
+          "email": "avery.quinn@example.com",
+          "phone": "+18435550111",
+          "isActive": true,
+          "contactID": 338
+        },
+        {
+          "name": "Jordan Ellis",
+          "email": "jordan.ellis@example.com",
+          "phone": null,
+          "isActive": true,
+          "contactID": 988
+        },
+        {
+          "name": "Morgan Ellis",
+          "email": "morgan.ellis@example.com",
+          "phone": "(843) 555-0113",
+          "isActive": true,
+          "contactID": 989
+        },
+        {
+          "name": "Riley Former",
+          "email": "riley.former@example.com",
+          "phone": "+18435550115",
+          "isActive": false,
+          "contactID": 540
+        }
+      ],
+      "dateTimeCreated": "2025-02-20 13:00:00",
+      "dateTimeModified": "2026-11-02 09:12:44"
+    },
+    "balances": {
+      "unpaidTotalAmount": 1450,
+      "unpaidRentAmount": 1450,
+      "pastDueTotalAmount": 0,
+      "pastDueRentAmount": 0
+    },
+    "unpaidCharges": {
+      "amount": 1450,
+      "isRent": true,
+      "amountPaid": 0,
+      "datePosted": "2026-11-01",
+      "accountName": "Rent",
+      "description": "November rent",
+      "transactionID": 88231,
+      "isOverdue": false
+    },
+    "property": {
+      "propertyID": 84,
+      "propertyTypeID": 2,
+      "isMultiUnit": true,
+      "isActive": true,
+      "name": "Maple Court",
+      "countryID": "US",
+      "address": "100 Maple St",
+      "streetNumber": 100,
+      "streetName": "Maple St",
+      "address2": "Unit 2",
+      "city": "Springfield",
+      "stateID": "IL",
+      "postalCode": "62701",
+      "latitude": 39.7817,
+      "longitude": -89.6501,
+      "reserveAmount": 250
+    },
+    "unit": {
+      "unitID": 96,
+      "isActive": true,
+      "name": "2C",
+      "address": "100 Maple St",
+      "streetNumber": "100",
+      "streetName": "Maple St",
+      "city": "Springfield",
+      "stateID": "IL",
+      "postalCode": "62701",
+      "latitude": 39.7817,
+      "longitude": -89.6501,
+      "size": 850,
+      "beds": 2,
+      "fullBaths": 1,
+      "halfBaths": 0,
+      "address2": "Unit 2C",
+      "rent": 1450,
+      "deposit": 1450,
+      "dateTimeCreated": "2024-02-01 10:05:00",
+      "dateTimeModified": "2026-10-30 14:06:20"
+    },
+    "portfolio": {
+      "portfolioID": 59,
+      "name": "Maple Holdings",
+      "isActive": true,
+      "reserveAmount": 250,
+      "additionalReserveAmount": 0,
+      "owners": [
+        {
+          "name": "Casey Morgan",
+          "email": "owner@example.com",
+          "isActive": true,
+          "contactID": 412
+        }
+      ]
+    }
+  },
+  {
+    "lease": {
+      "leaseID": 2915,
+      "code": "L-2915",
+      "propertyID": 630,
+      "unitID": 607,
+      "primaryLeaseStatusID": 3,
+      "leaseStatusID": 6,
+      "moveInDate": "2024-06-01",
+      "moveOutDate": "2026-05-31",
+      "startDate": "2024-06-01",
+      "endDate": "2026-05-31",
+      "closedDate": "2026-06-03",
+      "expectedMoveOutDate": "2026-05-31",
+      "increaseEligibilityDate": null,
+      "tenants": [
+        {
+          "name": "Sam Okafor",
+          "email": "sam.okafor@example.com",
+          "phone": "843-555-0116",
+          "isActive": true,
+          "contactID": 2793
+        }
+      ],
+      "dateTimeCreated": "2024-05-20 10:00:00",
+      "dateTimeModified": "2026-06-03 17:40:09"
+    },
+    "balances": {
+      "unpaidTotalAmount": 0,
+      "unpaidRentAmount": 0,
+      "pastDueTotalAmount": 0,
+      "pastDueRentAmount": 0
+    },
+    "unpaidCharges": {
+      "amount": 0,
+      "isRent": false,
+      "amountPaid": 0,
+      "datePosted": null,
+      "accountName": null,
+      "description": null,
+      "transactionID": null,
+      "isOverdue": false
+    },
+    "property": {
+      "propertyID": 630,
+      "propertyTypeID": 1,
+      "isMultiUnit": false,
+      "isActive": true,
+      "name": null,
+      "countryID": "US",
+      "address": "42 Birch Ln",
+      "streetNumber": 42,
+      "streetName": "Birch Ln",
+      "address2": null,
+      "city": "Springfield",
+      "stateID": "IL",
+      "postalCode": "62704",
+      "latitude": 39.7701,
+      "longitude": -89.6802,
+      "reserveAmount": 0
+    },
+    "unit": {
+      "unitID": 607,
+      "isActive": true,
+      "name": null,
+      "address": "42 Birch Ln",
+      "streetNumber": "42",
+      "streetName": "Birch Ln",
+      "address2": null,
+      "city": "Springfield",
+      "stateID": "IL",
+      "postalCode": "62704",
+      "latitude": 39.7701,
+      "longitude": -89.6802,
+      "rent": 2100,
+      "deposit": 2100,
+      "size": 1600,
+      "beds": 3,
+      "fullBaths": 2,
+      "halfBaths": 1,
+      "dateTimeCreated": "2024-05-12 09:31:00",
+      "dateTimeModified": "2026-10-28 08:16:00"
+    },
+    "portfolio": {
+      "portfolioID": 59,
+      "name": "Maple Holdings",
+      "isActive": true,
+      "reserveAmount": 250,
+      "additionalReserveAmount": 0,
+      "owners": [
+        {
+          "name": "Casey Morgan",
+          "email": "owner@example.com",
+          "isActive": true,
+          "contactID": 412
+        }
+      ]
+    }
+  }
+]

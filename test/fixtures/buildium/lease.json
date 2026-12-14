@@ -1,0 +1,8 @@
+{
+  "Id": 3,
+  "UnitId": 2,
+  "LeaseStatus": "Active",
+  "LeaseFromDate": "2020-01-01",
+  "LeaseToDate": null,
+  "CurrentTenants": [{ "Id": 4 }]
+}

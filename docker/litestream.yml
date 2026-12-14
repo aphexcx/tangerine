@@ -1,0 +1,18 @@
+# Replication for the core's one database file.
+#
+# The image's entrypoint reads this file only when LITESTREAM_S3_BUCKET is set: it restores the
+# newest replica into an empty data directory, then runs `litestream replicate -exec` with the app
+# as its child. Without the bucket the file is never read and the app runs alone.
+#
+# Litestream expands ${VAR} from the environment, so no credential is written here.
+dbs:
+  - path: ${TANGERINE_DB_PATH}
+    replicas:
+      - type: s3
+        sync-interval: 10s
+        bucket: ${LITESTREAM_S3_BUCKET}
+        path: tangerine
+        region: ${LITESTREAM_S3_REGION}
+        endpoint: ${LITESTREAM_S3_ENDPOINT}
+        access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+        secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}

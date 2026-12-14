@@ -1,0 +1,1 @@
+ALTER TABLE `call_workflow_switches` ADD `selected_by` text;

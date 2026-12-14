@@ -1,0 +1,1 @@
+ALTER TABLE `call_leases` ADD `generation` integer DEFAULT 0 NOT NULL;

@@ -1,0 +1,1 @@
+CREATE INDEX `leads_org_activity_id_idx` ON `leads` (`org_id`,`last_activity_at`,`id`);

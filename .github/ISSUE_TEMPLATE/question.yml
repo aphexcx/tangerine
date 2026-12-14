@@ -1,0 +1,11 @@
+name: Question
+description: Ask how to set up, run or integrate Tangerine.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What you're trying to do, and what you've tried so far. Remove API keys, secrets, phone numbers and resident details.
+    validations:
+      required: true

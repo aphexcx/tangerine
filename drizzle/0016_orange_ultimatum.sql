@@ -1,0 +1,1 @@
+ALTER TABLE `calls` ADD `session_config_snapshot` text;

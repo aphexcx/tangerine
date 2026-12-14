@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in Tangerine behaves differently from the docs or from what a caller should hear.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't report security problems here. Follow [SECURITY.md](https://github.com/madebywelch/tangerine/blob/main/SECURITY.md) instead.
+        Remove API keys, secrets, socket URLs, phone numbers and resident details from anything you paste.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Steps, a failing test, a `pnpm sim` scenario and seed, or a redacted call transcript.
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Telephony provider
+      options:
+        - Not call related
+        - Direct Twilio
+        - Retell AI
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: The commit you ran (`git rev-parse --short HEAD`).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant log lines, redacted.
+      render: text

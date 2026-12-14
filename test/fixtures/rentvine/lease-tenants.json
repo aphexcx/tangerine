@@ -1,0 +1,98 @@
+[
+  {
+    "leaseTenant": {
+      "leaseTenantID": "2375",
+      "leaseID": "2213",
+      "contactID": "338",
+      "isPrimary": "1",
+      "isCosigner": "0",
+      "isActive": "1",
+      "moveInDate": "2025-03-05",
+      "moveOutDate": null,
+      "leaseTenantCashCardID": null
+    },
+    "contact": {
+      "contactID": "338",
+      "contactTypeID": "2",
+      "name": "Avery Quinn",
+      "email": "avery.quinn@example.com",
+      "phone": "+18435550111",
+      "birthDate": null,
+      "applicantID": null,
+      "identificationTypeID": null,
+      "identificationNumber": null,
+      "identificationIssuingLocation": null,
+      "identificationExpirationDate": null,
+      "identificationCountryID": null,
+      "taxIdentifierTruncated": null,
+      "hasPortalAccess": 1,
+      "hasPortalInvitation": 0,
+      "invitationDateTimeCreated": null,
+      "hasApplicantUser": 0
+    }
+  },
+  {
+    "leaseTenant": {
+      "leaseTenantID": "3013",
+      "leaseID": "2213",
+      "contactID": "988",
+      "isPrimary": "0",
+      "isCosigner": "0",
+      "isActive": "1",
+      "moveInDate": "2025-10-08",
+      "moveOutDate": null,
+      "leaseTenantCashCardID": null
+    },
+    "contact": {
+      "contactID": "988",
+      "contactTypeID": "2",
+      "name": "Jordan Ellis",
+      "email": "jordan.ellis@example.com",
+      "phone": null,
+      "birthDate": "1990-01-01",
+      "applicantID": "195",
+      "identificationTypeID": null,
+      "identificationNumber": null,
+      "identificationIssuingLocation": null,
+      "identificationExpirationDate": null,
+      "identificationCountryID": null,
+      "taxIdentifierTruncated": "0000",
+      "hasPortalAccess": 0,
+      "hasPortalInvitation": 0,
+      "invitationDateTimeCreated": null,
+      "hasApplicantUser": 0
+    }
+  },
+  {
+    "leaseTenant": {
+      "leaseTenantID": "3014",
+      "leaseID": "2213",
+      "contactID": "989",
+      "isPrimary": "0",
+      "isCosigner": "1",
+      "isActive": "1",
+      "moveInDate": "2025-10-08",
+      "moveOutDate": null,
+      "leaseTenantCashCardID": null
+    },
+    "contact": {
+      "contactID": "989",
+      "contactTypeID": "2",
+      "name": "Morgan Ellis",
+      "email": "morgan.ellis@example.com",
+      "phone": "(843) 555-0113",
+      "birthDate": null,
+      "applicantID": null,
+      "identificationTypeID": null,
+      "identificationNumber": null,
+      "identificationIssuingLocation": null,
+      "identificationExpirationDate": null,
+      "identificationCountryID": null,
+      "taxIdentifierTruncated": null,
+      "hasPortalAccess": 0,
+      "hasPortalInvitation": 0,
+      "invitationDateTimeCreated": null,
+      "hasApplicantUser": 0
+    }
+  }
+]

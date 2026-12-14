@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+*.log
+coverage
+sim-results/
+__pycache__/
+verify-results/

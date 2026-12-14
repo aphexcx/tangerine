@@ -1,0 +1,130 @@
+name: Publish image
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full 40-character commit sha on main whose CI push run succeeded
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-image-${{ github.event.workflow_run.head_sha || inputs.commit }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the image to GHCR
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ${{ fromJSON(github.event.repository.private == true && '["self-hosted", "ring0", "default"]' || '"ubuntu-24.04"') }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha || inputs.commit }}
+      IMAGE: ghcr.io/${{ github.repository }}
+      ACTOR: ${{ github.actor }}
+    steps:
+      - name: Check the commit
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "commit must be a full lowercase 40-character sha"; exit 1; }
+      - name: Install the GitHub CLI
+        if: github.event_name == 'workflow_dispatch' && runner.environment == 'self-hosted'
+        env:
+          GH_VERSION: 2.106.0
+          GH_SHA256: a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033
+        run: |
+          if command -v gh > /dev/null; then gh --version; exit 0; fi
+          dir="$RUNNER_TEMP/gh"
+          mkdir -p "$dir"
+          archive="$dir/gh.tar.gz"
+          curl -sSfL --max-time 120 -o "$archive" "https://github.com/cli/cli/releases/download/v$GH_VERSION/gh_${GH_VERSION}_linux_amd64.tar.gz"
+          printf '%s  %s\n' "$GH_SHA256" "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$dir" --strip-components=1 "gh_${GH_VERSION}_linux_amd64/bin/gh"
+          echo "$dir/bin" >> "$GITHUB_PATH"
+          "$dir/bin/gh" --version
+      - name: Require a successful CI push run for the commit
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$COMMIT&event=push&per_page=20" --jq '[.workflow_runs[] | select(.head_sha == env.COMMIT and .event == "push") | "\(.status)/\(.conclusion)"] | join(" ")')
+          [[ " $runs " == *" completed/success "* ]] || { echo "no successful CI push run for $COMMIT; CI push runs found (status/conclusion): ${runs:-none}"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the commit to be on main
+        run: git merge-base --is-ancestor "$COMMIT" origin/main
+      - name: Log in to GHCR with a job-scoped Docker config
+        env:
+          CONFIG: ${{ runner.temp }}/publish-docker-config
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$CONFIG"
+          printf '%s' "$TOKEN" | docker --config "$CONFIG" login ghcr.io -u "$ACTOR" --password-stdin
+      - name: Skip a tag that already exists
+        id: existing
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          repo="${IMAGE#ghcr.io/}"
+          bearer=$(printf 'user = "%s:%s"\n' "$ACTOR" "$TOKEN" | curl -sSf -K - "https://ghcr.io/token?service=ghcr.io&scope=repository:$repo:pull,push" | python3 -I -c 'import json, sys; print(json.load(sys.stdin)["token"])')
+          status=$(printf 'header = "Authorization: Bearer %s"\n' "$bearer" | curl -sS -K - -o "$RUNNER_TEMP/existing.json" -w '%{http_code}' -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json" "https://ghcr.io/v2/$repo/manifests/$COMMIT")
+          if [ "$status" = 200 ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif [ "$status" = 404 ] && grep -qE '"(MANIFEST_UNKNOWN|NAME_UNKNOWN)"' "$RUNNER_TEMP/existing.json"; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "registry answered $status"
+            cat "$RUNNER_TEMP/existing.json"
+            exit 1
+          fi
+      - name: Build
+        if: steps.existing.outputs.exists == 'false'
+        run: docker build --platform linux/amd64 --build-arg GIT_COMMIT="$COMMIT" -t "$IMAGE:$COMMIT" .
+      - name: Push
+        if: steps.existing.outputs.exists == 'false'
+        env:
+          CONFIG: ${{ runner.temp }}/publish-docker-config
+        run: docker --config "$CONFIG" push "$IMAGE:$COMMIT"
+      - name: Report the compressed size
+        env:
+          CONFIG: ${{ runner.temp }}/publish-docker-config
+          EXISTED: ${{ steps.existing.outputs.exists }}
+        run: |
+          docker --config "$CONFIG" manifest inspect -v "$IMAGE:$COMMIT" > "$RUNNER_TEMP/manifest.json"
+          python3 -I - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, sys
+          entries = json.load(open(os.environ["RUNNER_TEMP"] + "/manifest.json"))
+          entries = entries if isinstance(entries, list) else [entries]
+          amd64 = [e for e in entries if e["Descriptor"].get("platform", {}).get("os") == "linux" and e["Descriptor"].get("platform", {}).get("architecture") == "amd64"]
+          if not amd64:
+              sys.exit("no linux/amd64 manifest in " + os.environ["IMAGE"] + ":" + os.environ["COMMIT"])
+          manifest = amd64[0].get("OCIManifest") or amd64[0]["SchemaV2Manifest"]
+          layers = manifest["layers"]
+          total = sum(layer["size"] for layer in layers) + manifest["config"]["size"]
+          verb = "Already published" if os.environ["EXISTED"] == "true" else "Published"
+          print(f"{verb} {os.environ['IMAGE']}:{os.environ['COMMIT']}")
+          print(f"Compressed linux/amd64 size: {total / 1_000_000:.1f} MB in {len(layers)} layers")
+          for layer in layers:
+              print(f"- {layer['digest'][:19]} {layer['size'] / 1_000_000:.1f} MB")
+          EOF
+      - name: Clean up
+        if: always()
+        env:
+          CONFIG: ${{ runner.temp }}/publish-docker-config
+        run: |
+          docker --config "$CONFIG" logout ghcr.io || true
+          rm -rf "$CONFIG"
+          docker image rm "$IMAGE:$COMMIT" || true

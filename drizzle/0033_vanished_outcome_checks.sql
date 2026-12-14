@@ -1,0 +1,1 @@
+ALTER TABLE `external_ids` ADD `outcome_checked_at` integer;

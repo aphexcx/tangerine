@@ -1,0 +1,47 @@
+[
+  {
+    "workOrderStatus": {
+      "workOrderStatusID": "1",
+      "primaryWorkOrderStatusID": "2",
+      "isSystemStatus": "1",
+      "name": "Open",
+      "orderIndex": "0"
+    }
+  },
+  {
+    "workOrderStatus": {
+      "workOrderStatusID": "9",
+      "primaryWorkOrderStatusID": "2",
+      "isSystemStatus": "0",
+      "name": "Tech Completed",
+      "orderIndex": "1"
+    }
+  },
+  {
+    "workOrderStatus": {
+      "workOrderStatusID": "2",
+      "primaryWorkOrderStatusID": "3",
+      "isSystemStatus": "1",
+      "name": "Completed",
+      "orderIndex": "10"
+    }
+  },
+  {
+    "workOrderStatus": {
+      "workOrderStatusID": "3",
+      "primaryWorkOrderStatusID": "5",
+      "isSystemStatus": "1",
+      "name": "Cancelled",
+      "orderIndex": "12"
+    }
+  },
+  {
+    "workOrderStatus": {
+      "workOrderStatusID": "5",
+      "primaryWorkOrderStatusID": "4",
+      "isSystemStatus": "1",
+      "name": "On Hold",
+      "orderIndex": "14"
+    }
+  }
+]

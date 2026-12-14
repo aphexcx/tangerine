@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "path": ".agents/skills/verify-tangerine/SKILL.md",
+      "category": "external-constraint",
+      "reason": "Coding agents load a project skill only from a Markdown file named SKILL.md under .agents/skills, and this one tells them how to run this repository's verification command.",
+      "expires": "2027-05-17",
+      "approval": {
+        "by": "repository owner",
+        "at": "2026-11-17"
+      }
+    }
+  ]
+}

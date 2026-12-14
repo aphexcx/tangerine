@@ -1,0 +1,1 @@
+ALTER TABLE `calls` ADD `stated_leasing_preferences` text;

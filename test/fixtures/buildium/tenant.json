@@ -1,0 +1,9 @@
+{
+  "Id": 4,
+  "FirstName": "Ada",
+  "LastName": "Smith",
+  "Leases": [
+    { "Id": 3, "LeaseStatus": "Active", "LeaseFromDate": "2020-01-01", "LeaseToDate": null }
+  ],
+  "PhoneNumbers": [{ "Number": "202-555-0101", "Type": "Cell" }]
+}

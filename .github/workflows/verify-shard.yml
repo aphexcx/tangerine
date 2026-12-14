@@ -1,0 +1,119 @@
+name: Verify end to end shard
+
+on:
+  workflow_call:
+    outputs:
+      report-sha:
+        value: ${{ jobs.run.outputs.report-sha }}
+    inputs:
+      shard:
+        required: true
+        type: number
+      archive-sha:
+        required: true
+        type: string
+      image-id:
+        required: true
+        type: string
+      hosted:
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: Run shard
+    runs-on: ${{ fromJSON(github.event.repository.private == true && inputs.hosted != true && '["self-hosted", "ring0", "large"]' || '"ubuntu-24.04"') }}
+    timeout-minutes: 45
+    outputs:
+      report-sha: ${{ steps.report.outputs.sha }}
+    steps:
+      - name: Stop the runner's package upgrades
+        if: runner.environment == 'self-hosted'
+        timeout-minutes: 5
+        run: |
+          if [ -d /etc/needrestart/conf.d ]; then
+            echo '$nrconf{restart} = "l";' | sudo tee /etc/needrestart/conf.d/ci-list-only.conf > /dev/null
+          fi
+          sudo systemctl stop apt-daily.timer apt-daily-upgrade.timer apt-daily.service apt-daily-upgrade.service 2> /dev/null || true
+          apt_busy() {
+            pgrep -f '/usr/bin/unattended-upgrade$' > /dev/null && return 0
+            if command -v fuser > /dev/null; then
+              sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock /var/cache/apt/archives/lock > /dev/null 2>&1
+            else
+              pgrep -x 'apt|apt-get|dpkg' > /dev/null
+            fi
+          }
+          while apt_busy; do sleep 2; done
+          systemctl list-timers --all 'apt-daily*' --no-pager || true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        timeout-minutes: 5
+        with:
+          name: verify-core-image
+          path: ${{ runner.temp }}/verify-core-image
+
+      - name: Load the Core image
+        timeout-minutes: 3
+        env:
+          ARCHIVE_SHA: ${{ inputs.archive-sha }}
+          VERIFY_IMAGE_ID: ${{ inputs.image-id }}
+        run: |
+          archive="$RUNNER_TEMP/verify-core-image/core.tar.gz"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$archive" | sha256sum --check
+          docker load -i "$archive"
+          test "$(docker image inspect --format '{{.Id}}' tangerine:ci)" = "$VERIFY_IMAGE_ID"
+          docker tag tangerine:ci tangerine:verify
+
+      - run: pnpm verify doctor
+      - run: pnpm verify prepare-upgrade
+
+      - name: Run scenarios
+        timeout-minutes: 30
+        env:
+          VERIFY_SHARD: ${{ inputs.shard }}
+          VERIFY_IMAGE_ID: ${{ inputs.image-id }}
+        run: pnpm exec tsx scripts/ci-verify-shards.ts run "$VERIFY_SHARD"
+
+      - name: Upload Verify evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verify-results-${{ inputs.shard }}
+          path: |
+            verify-results/
+            !verify-results/**/data/
+            !verify-results/**/faketime/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+      - name: Upload passing shard report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verify-shard-report-${{ inputs.shard }}
+          path: verify-shard-report.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+      - name: Export passing report checksum
+        id: report
+        shell: bash
+        run: |
+          sha=$(sha256sum verify-shard-report.json | cut -d ' ' -f 1)
+          printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"

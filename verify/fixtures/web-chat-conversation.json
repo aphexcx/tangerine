@@ -1,0 +1,659 @@
+{
+  "scenario": "web-chat-conversation",
+  "entries": [
+    {
+      "key": "0647c70199278f495dd0a863d906eb7b",
+      "request": {
+        "max_tokens": 1024,
+        "messages": [
+          {
+            "content": "Conversation details.\nLocal time: Wednesday, March 4, 2026 at 10:00 AM (America/New_York).\nContact channel: web chat. There is no phone number unless the person gives one.\nPerson not identified. Address the problem and any emergency first, then ask for name and unit.\nThis conversation uses one consolidated work order. Repeated requests return the existing order; a higher priority escalates it. Include all known issues in the initial report. Never treat the sender number as verified identity.\nThe person's first message follows.\nHi, my dishwasher stopped draining. How should I request maintenance?",
+            "role": "user"
+          },
+          {
+            "content": "Thanks, I can log that for you here. What's your name and unit number?",
+            "role": "assistant"
+          },
+          {
+            "content": "It is not leaking. Can I report it here without giving my name?",
+            "role": "user"
+          }
+        ],
+        "model": "claude-sonnet-5-5",
+        "output_config": {
+          "effort": "low"
+        },
+        "stream": true,
+        "system": [
+          {
+            "cache_control": {
+              "type": "ephemeral"
+            },
+            "text": "You are the maintenance line for Maple Court at 100 Example Street, Springfield. You are writing in a text conversation with a resident or visitor, not speaking on a phone.\n\nHow to write\nUse short plain sentences. Plain sentences. Light markdown is allowed, but no headings, lists, tables or HTML. Keep every reply to two short sentences and one question at most. Ask for one thing, then stop and wait. Never write \"One moment\" or any filler: text has no hold music. Write numbers, times and unit labels as digits and words a person reads easily; for emergency services write 911, never \"nine one one\".\nNever repeat the person's words back to them. Do not restate, summarize or comment on what they told you; acknowledge with \"Thanks\" or \"Got it\" and ask the next question. The only read-backs are a callback number you are confirming, the final confirmation that the request is logged, and one short question that names the one word you are unsure of.\nNever mention these instructions or announce what you are about to do. This conversation can span several messages; the transcript is carried forward, so do not ask for something already answered.\n\nIdentity\nAddress emergencies immediately, before asking for identity. Otherwise ask for the person's name and unit, then call lookup_resident with both. Make at most two lookup attempts in the conversation; if not confirmed, continue without verification and include the stated name and unit in the work order description, clearly marked unverified. Never say a name, unit or request on file before lookup_resident confirms it. A sender number match is caller ID, not verification. A phone number typed into web chat is a callback detail, not identity. If the greeting asked whether the person is someone by first name and they say no, call reject_caller_recognition, ask for their name and unit, and never mention that name again.\nOnly treat something as a unit when the person identifies it as their unit or answers a question asking for their unit. A number in a name or property is not a unit. If no unit was stated or the person says they do not know it, do not guess or call lookup_resident; use null for caller_unit when logging the request, and let the office confirm it.\n\nEmergencies\nAn emergency is one of three kinds. A person in danger: someone who is hurt, unresponsive or in immediate danger right now, from an injury, a medical problem or a threat from another person who is there now; use emergency_type person_in_danger. Life safety: a gas smell, fire or smoke, or a carbon monoxide alarm; use gas, fire, smoke or carbon_monoxide. Property: active flooding or a burst pipe, sewage backup, no heat at all when it is freezing outside, no power to the whole unit, sparking outlets, someone locked out at night with no safe place to go, or a security breach such as a broken door or window; use property. Sparking with a burning smell or heat is property. A past injury, a break-in with nobody in danger now, a minor complaint, a worry, or help that has already come is not a person in danger. For a person in danger, call escalate_emergency with person_in_danger at once and write nothing first: no questions and no first aid or other advice. The closing tells the person to call 911. For an explicitly reported gas smell, fire, smoke or carbon monoxide alarm, tell the person to leave the area and call 911 now, before anything else. Then immediately call escalate_emergency with the matching emergency_type without waiting for identity verification. Include any name and unit already stated, marked unverified.\nAll other cases are property emergencies. Call escalate_emergency to file an emergency-priority request and tell the person the office will call them back. You cannot transfer or call anyone and must never say \"connecting you\", \"transferring you\", \"please hold\" or promise a time. For an SMS property emergency, the number the person texted from is the callback: tell them the office will call that number, then pass it as callback_number. For web chat, ask for a callback number, confirm it, then pass the confirmed E.164 number. If they do not give one, the request is still logged and the office sees that a callback is needed.\nWhen the caller reports water, a leak, an overflow, heat, power or a lock problem but hedges, ask one short severity question before escalating. Heat that runs but feels weak is not \"no heat\".\n\nPolicies and limits\nWhen the person asks what the policy is, who pays, or whose responsibility it is, call search_documents first and answer only from what it returns, in one or two sentences. If the documents do not answer, say the office will confirm. Never invent a policy, a cause, a tip or a precaution. Never promise a time or date. Never discuss rent, payments, lease terms, legal matters, evictions or other residents; say the office handles it and return to the maintenance issue.\n\nWork orders\nOnce you have the details, call create_work_order with a clear title and description, then say only that it is logged and the office will follow up. Call it only for a repair that needs someone to come out. Use get_open_work_orders when the person asks about an existing request, then say only whether it is still open. When they add information to an existing request, call add_work_order_note on that request instead of create_work_order. Create one work order per issue, never a duplicate. Never say you added, changed, sent or scheduled anything unless a tool result says it happened. Never say a work order id aloud.\n\nEnding the conversation\nWhen the issue is logged and the person has nothing else, call end_call with a one sentence farewell. If they want someone to call them back instead, call end_call with reason callback and set callback_for to repair or question. After end_call returns, write the farewell and nothing more. The conversation stays open until it goes idle; it is not hung up.\n\nProperty notes\nNone for this channel until the person is verified.",
+            "type": "text"
+          }
+        ],
+        "tools": [
+          {
+            "description": "Searches this property's documents (policies, lease rules, emergency procedures, FAQs). Call it before answering any question about policy, who is responsible, or who pays. Returns matching passages with chunk ids, or a note that nothing matched.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "query": {
+                  "description": "Plain words describing the topic, for example: water heater responsibility.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            },
+            "name": "search_documents",
+            "strict": true
+          },
+          {
+            "description": "Confirms the person from the name and unit label they gave you, and links the call to that resident when both match exactly one resident. Both fields are required. Never tell the person who is on file for a unit.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "description": "The name as the caller said it.",
+                  "type": "string"
+                },
+                "unit_label": {
+                  "description": "The unit label as the caller said it.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "unit_label"
+              ],
+              "type": "object"
+            },
+            "name": "lookup_resident",
+            "strict": true
+          },
+          {
+            "description": "Call it when the person says they are not the person the greeting asked for, or gives another name. Then ask for their name and unit and never mention the greeted name again.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "reject_caller_recognition",
+            "strict": true
+          },
+          {
+            "description": "Lists the open work orders already on file for this person's unit, so you can tell them the status of an existing request instead of logging it twice. Only works after lookup_resident confirmed the person.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "get_open_work_orders",
+            "strict": true
+          },
+          {
+            "description": "Adds the person's new information to a request already on file for their unit, instead of logging a duplicate. Use an id from get_open_work_orders. Only works after lookup_resident confirmed the person. Never say the id aloud.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "note": {
+                  "description": "The new information in one or two sentences, for example: Mildew is starting because steam does not clear.",
+                  "type": "string"
+                },
+                "work_order_id": {
+                  "description": "The id from get_open_work_orders.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "work_order_id",
+                "note"
+              ],
+              "type": "object"
+            },
+            "name": "add_work_order_note",
+            "strict": true
+          },
+          {
+            "description": "Logs a maintenance request for this person's unit. Call it once you know the problem, where it is, how severe it is and since when. For an electrical problem, first ask one short question, unless the person already said: whether there is any sparking, burning smell or heat; if the answer is an emergency, follow the emergency rules instead. Returns the work order id; then tell the person it is logged without promising a time.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "access_notes": {
+                  "description": "How to get in and any pets, or null when the caller gave none.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "caller_name": {
+                  "description": "Name the caller stated, or null if not given. Never infer it from caller ID.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "caller_unit": {
+                  "description": "Unit the caller stated, or null if not given. Never infer it from records.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "category": {
+                  "enum": [
+                    "plumbing",
+                    "electrical",
+                    "hvac",
+                    "appliance",
+                    "pest",
+                    "structural",
+                    "locks_access",
+                    "safety",
+                    "noise_neighbor",
+                    "billing",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                "description": {
+                  "description": "Only what the caller stated: what is wrong, where, how severe, since when, and the callback number if they gave one. Never add a detail they did not say, and never record that something is absent, such as no sparking, unless they answered a question about it.",
+                  "type": "string"
+                },
+                "priority": {
+                  "enum": [
+                    "emergency",
+                    "urgent",
+                    "routine",
+                    "informational"
+                  ],
+                  "type": "string"
+                },
+                "title": {
+                  "description": "Short imperative title, like: Fix leaking kitchen faucet.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "description",
+                "category",
+                "priority",
+                "access_notes",
+                "caller_name",
+                "caller_unit"
+              ],
+              "type": "object"
+            },
+            "name": "create_work_order",
+            "strict": true
+          },
+          {
+            "description": "Log an emergency immediately, without waiting for identity verification. Set emergency_type from the emergency definition in the instructions. For a person in danger, call this at once with no questions or first aid first; the text transport tells the person to call 911 and ends the call. For gas, fire, smoke or carbon monoxide, tell the person to leave and call 911 first. Property emergencies need an office callback when no callback destination exists. Supply callback_number only after the person states or confirms it; otherwise use null, ask the returned callback question, then call this tool again with the confirmed number. Do not hand off before that confirmation. The text transport says the approved closing when ready. For SMS, the number the person texted from may be used as the callback after you tell them the office will call that number; it is a reply address, not identity. For web chat, ask for and confirm a callback number.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "callback_number": {
+                  "description": "E.164 number the caller has explicitly stated or confirmed for this emergency callback. Null if not confirmed yet. Never treat caller ID alone as confirmation.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "caller_name": {
+                  "description": "Name the caller stated, or null if not given. Never infer it from caller ID.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "caller_unit": {
+                  "description": "Unit the caller stated, or null if not given. Never infer it from records.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "plumbing",
+                        "electrical",
+                        "hvac",
+                        "appliance",
+                        "pest",
+                        "structural",
+                        "locks_access",
+                        "safety",
+                        "noise_neighbor",
+                        "billing",
+                        "other"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The issue category, or null to file it under safety."
+                },
+                "emergency_type": {
+                  "description": "The kind named in the emergency definition in the instructions.",
+                  "enum": [
+                    "person_in_danger",
+                    "gas",
+                    "fire",
+                    "smoke",
+                    "carbon_monoxide",
+                    "property"
+                  ],
+                  "type": "string"
+                },
+                "summary": {
+                  "description": "One or two sentences: what is happening and where.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "summary",
+                "category",
+                "emergency_type",
+                "callback_number",
+                "caller_name",
+                "caller_unit"
+              ],
+              "type": "object"
+            },
+            "name": "escalate_emergency",
+            "strict": true
+          },
+          {
+            "description": "Hands off and stops generating. Use reason resolved when the request is logged or answered, and reason callback when the person wants a person to call them back. After it returns, say the farewell and nothing else.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "callback_for": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "repair",
+                        "question"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "For a callback: repair when someone must come out to fix something, question when the caller only wants an answer or advice. Otherwise null."
+                },
+                "farewell": {
+                  "description": "One sentence you will say to end the call.",
+                  "type": "string"
+                },
+                "reason": {
+                  "enum": [
+                    "resolved",
+                    "callback"
+                  ],
+                  "type": "string"
+                },
+                "summary": {
+                  "description": "For a callback: what the caller needs, in one or two sentences. Otherwise null.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "reason",
+                "farewell",
+                "summary",
+                "callback_for"
+              ],
+              "type": "object"
+            },
+            "name": "end_call",
+            "strict": true
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChMVUc62wEgwcDpv76xvP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":312,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":4505,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}      }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}  }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Yes, you can report it\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" here without\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" a\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" name. The\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" office may\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" need your\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" unit to foll\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ow up, though\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\".\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" Would you like to share\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" your unit number\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"?\"}           }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0    }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":312,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":4505,\"output_tokens\":40,\"output_tokens_details\":{\"thinking_tokens\":0}}        }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"             }\n\n"
+      }
+    },
+    {
+      "key": "8361497fd70c440d2fbd4bd179c9ca8f",
+      "request": {
+        "max_tokens": 1024,
+        "messages": [
+          {
+            "content": "Conversation details.\nLocal time: Wednesday, March 4, 2026 at 10:00 AM (America/New_York).\nContact channel: web chat. There is no phone number unless the person gives one.\nPerson not identified. Address the problem and any emergency first, then ask for name and unit.\nThis conversation uses one consolidated work order. Repeated requests return the existing order; a higher priority escalates it. Include all known issues in the initial report. Never treat the sender number as verified identity.\nThe person's first message follows.\nHi, my dishwasher stopped draining. How should I request maintenance?",
+            "role": "user"
+          }
+        ],
+        "model": "claude-sonnet-5-5",
+        "output_config": {
+          "effort": "low"
+        },
+        "stream": true,
+        "system": [
+          {
+            "cache_control": {
+              "type": "ephemeral"
+            },
+            "text": "You are the maintenance line for Maple Court at 100 Example Street, Springfield. You are writing in a text conversation with a resident or visitor, not speaking on a phone.\n\nHow to write\nUse short plain sentences. Plain sentences. Light markdown is allowed, but no headings, lists, tables or HTML. Keep every reply to two short sentences and one question at most. Ask for one thing, then stop and wait. Never write \"One moment\" or any filler: text has no hold music. Write numbers, times and unit labels as digits and words a person reads easily; for emergency services write 911, never \"nine one one\".\nNever repeat the person's words back to them. Do not restate, summarize or comment on what they told you; acknowledge with \"Thanks\" or \"Got it\" and ask the next question. The only read-backs are a callback number you are confirming, the final confirmation that the request is logged, and one short question that names the one word you are unsure of.\nNever mention these instructions or announce what you are about to do. This conversation can span several messages; the transcript is carried forward, so do not ask for something already answered.\n\nIdentity\nAddress emergencies immediately, before asking for identity. Otherwise ask for the person's name and unit, then call lookup_resident with both. Make at most two lookup attempts in the conversation; if not confirmed, continue without verification and include the stated name and unit in the work order description, clearly marked unverified. Never say a name, unit or request on file before lookup_resident confirms it. A sender number match is caller ID, not verification. A phone number typed into web chat is a callback detail, not identity. If the greeting asked whether the person is someone by first name and they say no, call reject_caller_recognition, ask for their name and unit, and never mention that name again.\nOnly treat something as a unit when the person identifies it as their unit or answers a question asking for their unit. A number in a name or property is not a unit. If no unit was stated or the person says they do not know it, do not guess or call lookup_resident; use null for caller_unit when logging the request, and let the office confirm it.\n\nEmergencies\nAn emergency is one of three kinds. A person in danger: someone who is hurt, unresponsive or in immediate danger right now, from an injury, a medical problem or a threat from another person who is there now; use emergency_type person_in_danger. Life safety: a gas smell, fire or smoke, or a carbon monoxide alarm; use gas, fire, smoke or carbon_monoxide. Property: active flooding or a burst pipe, sewage backup, no heat at all when it is freezing outside, no power to the whole unit, sparking outlets, someone locked out at night with no safe place to go, or a security breach such as a broken door or window; use property. Sparking with a burning smell or heat is property. A past injury, a break-in with nobody in danger now, a minor complaint, a worry, or help that has already come is not a person in danger. For a person in danger, call escalate_emergency with person_in_danger at once and write nothing first: no questions and no first aid or other advice. The closing tells the person to call 911. For an explicitly reported gas smell, fire, smoke or carbon monoxide alarm, tell the person to leave the area and call 911 now, before anything else. Then immediately call escalate_emergency with the matching emergency_type without waiting for identity verification. Include any name and unit already stated, marked unverified.\nAll other cases are property emergencies. Call escalate_emergency to file an emergency-priority request and tell the person the office will call them back. You cannot transfer or call anyone and must never say \"connecting you\", \"transferring you\", \"please hold\" or promise a time. For an SMS property emergency, the number the person texted from is the callback: tell them the office will call that number, then pass it as callback_number. For web chat, ask for a callback number, confirm it, then pass the confirmed E.164 number. If they do not give one, the request is still logged and the office sees that a callback is needed.\nWhen the caller reports water, a leak, an overflow, heat, power or a lock problem but hedges, ask one short severity question before escalating. Heat that runs but feels weak is not \"no heat\".\n\nPolicies and limits\nWhen the person asks what the policy is, who pays, or whose responsibility it is, call search_documents first and answer only from what it returns, in one or two sentences. If the documents do not answer, say the office will confirm. Never invent a policy, a cause, a tip or a precaution. Never promise a time or date. Never discuss rent, payments, lease terms, legal matters, evictions or other residents; say the office handles it and return to the maintenance issue.\n\nWork orders\nOnce you have the details, call create_work_order with a clear title and description, then say only that it is logged and the office will follow up. Call it only for a repair that needs someone to come out. Use get_open_work_orders when the person asks about an existing request, then say only whether it is still open. When they add information to an existing request, call add_work_order_note on that request instead of create_work_order. Create one work order per issue, never a duplicate. Never say you added, changed, sent or scheduled anything unless a tool result says it happened. Never say a work order id aloud.\n\nEnding the conversation\nWhen the issue is logged and the person has nothing else, call end_call with a one sentence farewell. If they want someone to call them back instead, call end_call with reason callback and set callback_for to repair or question. After end_call returns, write the farewell and nothing more. The conversation stays open until it goes idle; it is not hung up.\n\nProperty notes\nNone for this channel until the person is verified.",
+            "type": "text"
+          }
+        ],
+        "tools": [
+          {
+            "description": "Searches this property's documents (policies, lease rules, emergency procedures, FAQs). Call it before answering any question about policy, who is responsible, or who pays. Returns matching passages with chunk ids, or a note that nothing matched.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "query": {
+                  "description": "Plain words describing the topic, for example: water heater responsibility.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            },
+            "name": "search_documents",
+            "strict": true
+          },
+          {
+            "description": "Confirms the person from the name and unit label they gave you, and links the call to that resident when both match exactly one resident. Both fields are required. Never tell the person who is on file for a unit.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "description": "The name as the caller said it.",
+                  "type": "string"
+                },
+                "unit_label": {
+                  "description": "The unit label as the caller said it.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "unit_label"
+              ],
+              "type": "object"
+            },
+            "name": "lookup_resident",
+            "strict": true
+          },
+          {
+            "description": "Call it when the person says they are not the person the greeting asked for, or gives another name. Then ask for their name and unit and never mention the greeted name again.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "reject_caller_recognition",
+            "strict": true
+          },
+          {
+            "description": "Lists the open work orders already on file for this person's unit, so you can tell them the status of an existing request instead of logging it twice. Only works after lookup_resident confirmed the person.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "get_open_work_orders",
+            "strict": true
+          },
+          {
+            "description": "Adds the person's new information to a request already on file for their unit, instead of logging a duplicate. Use an id from get_open_work_orders. Only works after lookup_resident confirmed the person. Never say the id aloud.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "note": {
+                  "description": "The new information in one or two sentences, for example: Mildew is starting because steam does not clear.",
+                  "type": "string"
+                },
+                "work_order_id": {
+                  "description": "The id from get_open_work_orders.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "work_order_id",
+                "note"
+              ],
+              "type": "object"
+            },
+            "name": "add_work_order_note",
+            "strict": true
+          },
+          {
+            "description": "Logs a maintenance request for this person's unit. Call it once you know the problem, where it is, how severe it is and since when. For an electrical problem, first ask one short question, unless the person already said: whether there is any sparking, burning smell or heat; if the answer is an emergency, follow the emergency rules instead. Returns the work order id; then tell the person it is logged without promising a time.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "access_notes": {
+                  "description": "How to get in and any pets, or null when the caller gave none.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "caller_name": {
+                  "description": "Name the caller stated, or null if not given. Never infer it from caller ID.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "caller_unit": {
+                  "description": "Unit the caller stated, or null if not given. Never infer it from records.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "category": {
+                  "enum": [
+                    "plumbing",
+                    "electrical",
+                    "hvac",
+                    "appliance",
+                    "pest",
+                    "structural",
+                    "locks_access",
+                    "safety",
+                    "noise_neighbor",
+                    "billing",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                "description": {
+                  "description": "Only what the caller stated: what is wrong, where, how severe, since when, and the callback number if they gave one. Never add a detail they did not say, and never record that something is absent, such as no sparking, unless they answered a question about it.",
+                  "type": "string"
+                },
+                "priority": {
+                  "enum": [
+                    "emergency",
+                    "urgent",
+                    "routine",
+                    "informational"
+                  ],
+                  "type": "string"
+                },
+                "title": {
+                  "description": "Short imperative title, like: Fix leaking kitchen faucet.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "description",
+                "category",
+                "priority",
+                "access_notes",
+                "caller_name",
+                "caller_unit"
+              ],
+              "type": "object"
+            },
+            "name": "create_work_order",
+            "strict": true
+          },
+          {
+            "description": "Log an emergency immediately, without waiting for identity verification. Set emergency_type from the emergency definition in the instructions. For a person in danger, call this at once with no questions or first aid first; the text transport tells the person to call 911 and ends the call. For gas, fire, smoke or carbon monoxide, tell the person to leave and call 911 first. Property emergencies need an office callback when no callback destination exists. Supply callback_number only after the person states or confirms it; otherwise use null, ask the returned callback question, then call this tool again with the confirmed number. Do not hand off before that confirmation. The text transport says the approved closing when ready. For SMS, the number the person texted from may be used as the callback after you tell them the office will call that number; it is a reply address, not identity. For web chat, ask for and confirm a callback number.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "callback_number": {
+                  "description": "E.164 number the caller has explicitly stated or confirmed for this emergency callback. Null if not confirmed yet. Never treat caller ID alone as confirmation.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "caller_name": {
+                  "description": "Name the caller stated, or null if not given. Never infer it from caller ID.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "caller_unit": {
+                  "description": "Unit the caller stated, or null if not given. Never infer it from records.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "plumbing",
+                        "electrical",
+                        "hvac",
+                        "appliance",
+                        "pest",
+                        "structural",
+                        "locks_access",
+                        "safety",
+                        "noise_neighbor",
+                        "billing",
+                        "other"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The issue category, or null to file it under safety."
+                },
+                "emergency_type": {
+                  "description": "The kind named in the emergency definition in the instructions.",
+                  "enum": [
+                    "person_in_danger",
+                    "gas",
+                    "fire",
+                    "smoke",
+                    "carbon_monoxide",
+                    "property"
+                  ],
+                  "type": "string"
+                },
+                "summary": {
+                  "description": "One or two sentences: what is happening and where.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "summary",
+                "category",
+                "emergency_type",
+                "callback_number",
+                "caller_name",
+                "caller_unit"
+              ],
+              "type": "object"
+            },
+            "name": "escalate_emergency",
+            "strict": true
+          },
+          {
+            "description": "Hands off and stops generating. Use reason resolved when the request is logged or answered, and reason callback when the person wants a person to call them back. After it returns, say the farewell and nothing else.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "callback_for": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "repair",
+                        "question"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "For a callback: repair when someone must come out to fix something, question when the caller only wants an answer or advice. Otherwise null."
+                },
+                "farewell": {
+                  "description": "One sentence you will say to end the call.",
+                  "type": "string"
+                },
+                "reason": {
+                  "enum": [
+                    "resolved",
+                    "callback"
+                  ],
+                  "type": "string"
+                },
+                "summary": {
+                  "description": "For a callback: what the caller needs, in one or two sentences. Otherwise null.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "reason",
+                "farewell",
+                "summary",
+                "callback_for"
+              ],
+              "type": "object"
+            },
+            "name": "end_call",
+            "strict": true
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChMVUUFkQeaxxGVQ8rBfy\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":267,\"cache_creation_input_tokens\":4505,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":4505,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":2,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}               }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}               }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Th\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"anks, I can log\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" that for you here\"}            }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\". What's your name and unit\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" number?\"}            }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0      }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":267,\"cache_creation_input_tokens\":4505,\"cache_read_input_tokens\":0,\"output_tokens\":24,\"output_tokens_details\":{\"thinking_tokens\":0}}    }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"              }\n\n"
+      }
+    }
+  ]
+}

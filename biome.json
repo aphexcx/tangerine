@@ -1,0 +1,75 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
+  "vcs": { "enabled": false },
+  "files": {
+    "includes": [
+      "**",
+      "!dist",
+      "!node_modules",
+      "!drizzle/**/*.sql",
+      "!drizzle/meta",
+      "!verify-results",
+      "!verify/fixtures",
+      "!.agents/skills/**/SKILL.md"
+    ]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "suspicious": { "noExplicitAny": "error" },
+      "style": { "noNonNullAssertion": "error", "useImportType": "error" },
+      "correctness": { "noUnusedImports": "error", "noUnusedVariables": "error" }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/**", "!src/telemetry/index.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@opentelemetry/sdk-*", "@opentelemetry/exporter-*"],
+                    "message": "Only src/telemetry/index.ts constructs the OpenTelemetry SDK. Use the @opentelemetry/api handles or deps.telemetry, so a deployment with telemetry off loads no SDK."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/version.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "node:child_process": "packageVersion reads package.json. A version never comes from a shell command; answer unknown instead.",
+                  "child_process": "packageVersion reads package.json. A version never comes from a shell command; answer unknown instead."
+                },
+                "patterns": [
+                  {
+                    "group": ["@opentelemetry/sdk-*", "@opentelemetry/exporter-*"],
+                    "message": "Only src/telemetry/index.ts constructs the OpenTelemetry SDK. Use the @opentelemetry/api handles or deps.telemetry, so a deployment with telemetry off loads no SDK."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "javascript": {
+    "formatter": { "quoteStyle": "double", "semicolons": "always", "trailingCommas": "all" }
+  }
+}
