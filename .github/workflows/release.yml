@@ -111,7 +111,7 @@ jobs:
       MINOR: ${{ needs.check.outputs.minor }}
       MOVE_MINOR: ${{ needs.check.outputs.move-minor }}
       MOVE_LATEST: ${{ needs.check.outputs.move-latest }}
-      IMAGE: ghcr.io/${{ github.repository }}
+      IMAGE: ghcr.io/${{ github.repository }}-core
       ACTOR: ${{ github.actor }}
     outputs:
       digest: ${{ steps.promote.outputs.digest }}
@@ -178,7 +178,7 @@ jobs:
       COMMIT: ${{ needs.check.outputs.commit }}
       VERSION: ${{ needs.check.outputs.version }}
       DIGEST: ${{ needs.image.outputs.digest }}
-      IMAGE: ghcr.io/${{ github.repository }}
+      IMAGE: ghcr.io/${{ github.repository }}-core
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:

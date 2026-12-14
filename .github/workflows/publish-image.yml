@@ -31,7 +31,7 @@ jobs:
       packages: write
     env:
       COMMIT: ${{ github.event.workflow_run.head_sha || inputs.commit }}
-      IMAGE: ghcr.io/${{ github.repository }}
+      IMAGE: ghcr.io/${{ github.repository }}-core
       ACTOR: ${{ github.actor }}
     steps:
       - name: Check the commit
