@@ -6,7 +6,7 @@ This pack runs Tangerine on the box itself and connects its MCP server to the bo
 
 ## Install
 
-Run `gc tangerine install` once after the import, and again after the pack moves to a new commit. It downloads Node.js 24.22.3 from nodejs.org and checks it against `assets/node-v24.22.3.sha256`, builds Tangerine with pnpm from the same commit the pack came from, and applies the database migrations. Everything lives in the city under `.gc/runtime/packs/tangerine`: the build in `app/`, the SQLite store in `data/`, Node.js in `node/`.
+Run `gc tangerine install` once after the import, and again after the pack moves to a new commit. It downloads Node.js 24.22.3 from nodejs.org and checks it against `assets/node-v24.22.3.sha256`, builds Tangerine with pnpm from the same commit the pack came from, and applies the database migrations. Everything lives in the city under `.gc/runtime/packs/tangerine`: the build in `app/`, the SQLite store in `data/`, Node.js in `node/`. Together they take about 1 GB of disk.
 
 ## Settings
 
