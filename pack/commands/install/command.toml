@@ -1,0 +1,2 @@
+description = "Build Tangerine from this pack's commit and set up its store in this city"
+run = "run.sh"

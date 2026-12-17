@@ -1,0 +1,2 @@
+description = "Run the tangerine CLI against this city's Tangerine store (WORDS [FLAGS])"
+run = "run.sh"

@@ -1,0 +1,5 @@
+[pack]
+name = "tangerine"
+schema = 2
+version = "0.1.0"
+description = "Runs Tangerine, open-source voice AI for property management, on this box and gives its agents Tangerine's tools over MCP."

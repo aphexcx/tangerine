@@ -1,0 +1,2 @@
+description = "Show the installed Tangerine and list its MCP tools over stdio"
+run = "run.sh"

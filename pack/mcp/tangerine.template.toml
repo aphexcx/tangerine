@@ -1,0 +1,4 @@
+name = "tangerine"
+description = "Tangerine's operations over stdio, against the Tangerine store on this box"
+command = "../assets/tangerine.sh"
+args = ["{{.CityRoot}}/.gc/runtime/packs/tangerine", "mcp"]
